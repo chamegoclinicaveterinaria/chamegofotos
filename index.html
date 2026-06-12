@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetArte — Chamego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Remoção de fundo via Canvas puro — sem dependências externas -->
+
+<style>
+/* ── TOKENS ────────────────────────────────────────────── */
+:root {
+  --coral:    #EE4E2E; --coral-50: #FEF0ED; --coral-100:#FDD9D3; --coral-600:#C93E22; --coral-700:#A83119;
+  --mint:     #5BCDBE; --mint-50:  #EDFAF8; --mint-100: #C8F0EC;
+  --teal:     #25AB9A; --teal-700: #1A7D70;
+  --navy:     #1C2B4C; --navy-300: #8897B2; --navy-400: #6575A0; --navy-500: #4D5F87; --navy-600:#2E3E6A;
+  --cream:    #FFF8F3; --cream-100:#FFF0E6;
+  --bg:       #F2EDE8; --surface:  #FFFFFF; --border:   #E2D9D0; --border-2: #D4CAC0;
+  --warn-bg:  #FFF4DE; --warn-tx:  #7A5302;
+  --sh-sm:    0 1px 3px rgba(28,43,76,.08),0 1px 2px rgba(28,43,76,.04);
+  --sh-md:    0 4px 12px rgba(28,43,76,.10),0 2px 4px rgba(28,43,76,.06);
+  --sh-lg:    0 12px 32px rgba(28,43,76,.14),0 4px 8px rgba(28,43,76,.06);
+  --sh-coral: 0 8px 22px rgba(238,78,46,.30);
+  --fd: 'Plus Jakarta Sans', sans-serif;
+  --fb: 'Inter', sans-serif;
+  --fm: 'JetBrains Mono', monospace;
+  --r-sm:8px; --r-md:16px; --r-lg:24px; --r-xl:32px; --r-p:999px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--fb);background:var(--bg);color:var(--navy);height:100vh;display:flex;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+/* ── SIDEBAR ───────────────────────────────────────────── */
+.sidebar{width:248px;height:100vh;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;position:relative;overflow:hidden}
+.sidebar::before{content:'';position:absolute;bottom:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(37,171,154,.18) 0%,transparent 70%);pointer-events:none}
+.s-logo{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.s-sym{width:36px;height:36px;border-radius:11px;background:var(--coral);box-shadow:0 4px 14px rgba(238,78,46,.45);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.s-sym i{font-size:19px;color:#fff}
+.s-word{font-family:var(--fd);font-weight:800;font-size:18px;color:#fff;letter-spacing:-.02em;line-height:1}
+.s-word span{color:var(--mint)}
+.s-sub{font-size:10px;color:rgba(255,255,255,.38);font-family:var(--fd);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.s-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden}
+.s-nav::-webkit-scrollbar{width:3px}
+.s-nav::-webkit-scrollbar-track{background:transparent}
+.s-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px}
+.s-sec{font-family:var(--fd);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.26);padding:10px 8px 5px}
+.s-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r-md);cursor:pointer;font-family:var(--fd);font-size:14px;font-weight:600;color:rgba(255,255,255,.52);transition:all 160ms ease;border:none;background:none;width:100%;text-align:left;letter-spacing:-.01em}
+.s-item i{font-size:17px;flex-shrink:0}
+.s-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.88)}
+.s-item.on{background:rgba(238,78,46,.18);color:#fff;border:1px solid rgba(238,78,46,.25)}
+.s-item.on i{color:var(--coral)}
+.s-badge{margin-left:auto;background:var(--coral);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:var(--r-p);font-family:var(--fd)}
+.s-foot{padding:14px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px}
+.s-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--mint));display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:13px;color:var(--navy);flex-shrink:0}
+.s-uname{font-family:var(--fd);font-weight:700;font-size:13px;color:#fff}
+.s-urole{font-size:11px;color:rgba(255,255,255,.38);margin-top:1px}
+
+/* ── MAIN ──────────────────────────────────────────────── */
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{padding:16px 26px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:10;box-shadow:var(--sh-sm)}
+.tb-title{font-family:var(--fd);font-weight:800;font-size:21px;color:var(--navy);letter-spacing:-.02em}
+.tb-sub{font-size:13px;color:var(--navy-400);margin-top:1px}
+.tb-r{display:flex;align-items:center;gap:10px}
+/* each screen scrolls independently */
+.screen.on{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.scroll-wrap{flex:1;overflow-y:auto;overflow-x:hidden}
+.scroll-wrap::-webkit-scrollbar{width:6px}
+.scroll-wrap::-webkit-scrollbar-track{background:var(--bg)}
+.scroll-wrap::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:99px}
+.scroll-wrap::-webkit-scrollbar-thumb:hover{background:var(--navy-300)}
+.content{padding:22px 26px}
+
+/* ── BUTTONS ───────────────────────────────────────────── */
+.btn{font-family:var(--fd);font-weight:700;border:0;cursor:pointer;border-radius:var(--r-p);padding:11px 20px;font-size:14px;letter-spacing:.01em;transition:all 220ms cubic-bezier(.22,1,.36,1);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn i{font-size:15px}
+.btn-primary{background:var(--coral);color:#fff;box-shadow:var(--sh-coral)}
+.btn-primary:hover{background:var(--coral-600);transform:translateY(-1px)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(37,171,154,.28)}
+.btn-teal:hover{background:var(--teal-700);transform:translateY(-1px)}
+.btn-ghost{background:var(--surface);color:var(--navy-500);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--cream);color:var(--navy);border-color:var(--border-2)}
+.btn-sm{padding:8px 14px;font-size:13px}
+.btn-lg{padding:14px 28px;font-size:16px}
+
+/* ── CHIPS ─────────────────────────────────────────────── */
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--fd);font-size:12px;font-weight:700;padding:4px 10px;border-radius:var(--r-p);letter-spacing:.02em;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.c-coral{background:var(--coral-50);color:var(--coral-700)}
+.c-mint{background:var(--mint-50);color:var(--teal-700)}
+.c-teal{background:var(--teal);color:#fff}
+.c-navy{background:var(--navy);color:#fff}
+.c-out{background:var(--surface);color:var(--navy);border:1.5px solid var(--border)}
+.c-warn{background:var(--warn-bg);color:var(--warn-tx)}
+
+/* ── CARDS / SURFACES ──────────────────────────────────── */
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh-sm);border:1px solid var(--border)}
+.card-navy{background:var(--navy);border-radius:var(--r-xl);box-shadow:var(--sh-lg);position:relative;overflow:hidden}
+.card-navy::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(91,205,190,.2) 0%,transparent 70%)}
+
+/* ── STATS ─────────────────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm);border:1px solid var(--border);position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.stat.sc::after{background:var(--coral)}
+.stat.st::after{background:var(--teal)}
+.stat.sm::after{background:var(--mint)}
+.stat.sn::after{background:var(--navy)}
+.stat-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-ico i{font-size:19px}
+.ico-c{background:var(--coral-50);color:var(--coral)}
+.ico-t{background:var(--mint-50);color:var(--teal)}
+.ico-m{background:var(--mint-100);color:var(--teal-700)}
+.ico-n{background:rgba(28,43,76,.08);color:var(--navy)}
+.stat-val{font-family:var(--fd);font-weight:800;font-size:28px;letter-spacing:-.03em;line-height:1;color:var(--navy);margin-bottom:3px}
+.stat-lbl{font-size:13px;color:var(--navy-400);font-weight:500;margin-bottom:6px}
+.stat-dt{font-family:var(--fd);font-size:12px;font-weight:700}
+.dt-up{color:var(--teal)} .dt-warn{color:#D9841C}
+
+/* ── LAYOUT ────────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 320px;gap:18px}
+.sec{margin-bottom:20px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-family:var(--fd);font-weight:700;font-size:15px;color:var(--navy);letter-spacing:-.01em}
+
+/* ── PETS GRID ─────────────────────────────────────────── */
+.pets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:11px}
+.pet-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:all 200ms cubic-bezier(.22,1,.36,1);border:1.5px solid var(--border);box-shadow:var(--sh-sm);position:relative}
+.pet-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--coral)}
+.pet-card.sel{border-color:var(--coral);background:var(--coral-50)}
+.pet-chk{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;display:none;align-items:center;justify-content:center;font-size:12px;font-family:var(--fd);font-weight:700;z-index:2;box-shadow:0 2px 8px rgba(238,78,46,.4)}
+.pet-card.sel .pet-chk{display:flex}
+.pet-photo{width:100%;aspect-ratio:1;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:48px;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.pet-photo img{width:100%;height:100%;object-fit:cover}
+.pet-body{padding:11px}
+.pet-name{font-family:var(--fd);font-weight:700;font-size:14px;color:var(--navy);margin-bottom:2px}
+.pet-breed{font-size:12px;color:var(--navy-400);margin-bottom:7px}
+.pet-tutor{font-size:12px;color:var(--navy-300);display:flex;align-items:center;gap:4px}
+.pet-status{margin-top:7px}
+
+/* ── TABLE ─────────────────────────────────────────────── */
+.tbl-wrap{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);overflow:hidden;box-shadow:var(--sh-sm)}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--cream);padding:9px 14px;text-align:left;font-family:var(--fd);font-size:11px;font-weight:700;color:var(--navy-400);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border)}
+tbody td{padding:12px 14px;font-size:13px;color:var(--navy);border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--cream)}
+
+/* ── UPLOAD ────────────────────────────────────────────── */
+.upload-zone{border:2px dashed var(--border-2);border-radius:var(--r-lg);padding:40px 20px;text-align:center;cursor:pointer;transition:all 220ms ease;background:var(--cream)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--coral);background:var(--coral-50)}
+.upload-icon-w{width:56px;height:56px;border-radius:16px;background:var(--surface);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:var(--sh-md)}
+.upload-icon-w i{font-size:26px;color:var(--coral)}
+.upload-title{font-family:var(--fd);font-weight:700;font-size:15px;color:var(--navy);margin-bottom:4px}
+.upload-sub{font-size:13px;color:var(--navy-400)}
+
+/* ── ARTS GRID ─────────────────────────────────────────── */
+.arts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.art-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--sh-sm);transition:all 200ms ease;cursor:pointer}
+.art-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg)}
+.art-prev{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:68px;position:relative;overflow:hidden}
+.art-prev img{width:100%;height:100%;object-fit:cover}
+.art-hover{position:absolute;inset:0;background:rgba(28,43,76,.72);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;gap:8px;flex-direction:column}
+.art-card:hover .art-hover{display:flex}
+.art-body{padding:11px 13px}
+.art-pet{font-family:var(--fd);font-weight:700;font-size:14px;color:var(--navy)}
+.art-date{font-size:12px;color:var(--navy-400);margin-top:2px}
+
+/* ── TEMPLATES ─────────────────────────────────────────── */
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px}
+.tpl-card{background:var(--surface);border-radius:var(--r-lg);overflow:hidden;border:1.5px solid var(--border);box-shadow:var(--sh-sm);cursor:pointer;transition:all 200ms ease}
+.tpl-card:hover,.tpl-card.sel{border-color:var(--teal);box-shadow:var(--sh-md)}
+.tpl-card.sel{background:var(--mint-50)}
+.tpl-prev{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden}
+.tpl-body{padding:11px 13px;border-top:1px solid var(--border)}
+.tpl-name{font-family:var(--fd);font-weight:700;font-size:14px;color:var(--navy)}
+.tpl-cat{font-size:12px;color:var(--navy-400);margin-top:2px}
+.tpl-text{font-size:12px;color:var(--navy-300);margin-top:5px;font-style:italic}
+
+/* ── MODAL ─────────────────────────────────────────────── */
+.m-ov{position:fixed;inset:0;background:rgba(28,43,76,.52);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center}
+.m-ov.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-xl);width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--sh-lg);animation:mIn .22s cubic-bezier(.22,1,.36,1)}
+@keyframes mIn{from{transform:scale(.95) translateY(12px);opacity:0}}
+.m-head{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.m-title{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--navy);letter-spacing:-.02em}
+.m-close{width:30px;height:30px;border-radius:50%;border:none;background:var(--cream);color:var(--navy-400);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 150ms}
+.m-close:hover{background:var(--coral-50);color:var(--coral)}
+.m-close i{font-size:15px}
+.m-body{padding:20px 22px}
+.m-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end;background:var(--cream)}
+
+/* ── FORM ──────────────────────────────────────────────── */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fg-full{grid-column:1/-1}
+.fgroup{display:flex;flex-direction:column;gap:5px}
+.flabel{font-family:var(--fd);font-size:11px;font-weight:700;color:var(--navy-400);letter-spacing:.05em;text-transform:uppercase}
+input,select,textarea{font-family:var(--fb);font-size:14px;color:var(--navy);background:var(--cream);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:9px 11px;outline:none;transition:border 180ms ease,box-shadow 180ms ease;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(37,171,154,.12)}
+textarea{resize:vertical;min-height:76px}
+.fdiv{height:1px;background:var(--border);margin:4px 0;grid-column:1/-1}
+
+/* ── SEARCH ────────────────────────────────────────────── */
+.srch{position:relative}
+.srch i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--navy-300);font-size:16px}
+.srch input{padding-left:34px;width:210px}
+
+/* ── PROGRESS ──────────────────────────────────────────── */
+.prog-track{width:100%;height:7px;background:var(--cream-100);border-radius:var(--r-p);overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--coral),var(--mint));border-radius:var(--r-p);transition:width .4s ease}
+
+/* ── TOAST ─────────────────────────────────────────────── */
+#toasts{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--navy);color:#fff;border-radius:var(--r-md);padding:12px 16px;font-size:13px;font-family:var(--fd);font-weight:600;display:flex;align-items:center;gap:9px;box-shadow:var(--sh-lg);animation:tIn .3s cubic-bezier(.22,1,.36,1);max-width:310px;border-left:4px solid transparent}
+@keyframes tIn{from{transform:translateX(110%);opacity:0}}
+.toast.ok{border-left-color:var(--teal)} .toast.err{border-left-color:var(--coral)} .toast.info{border-left-color:var(--mint)}
+.toast i{font-size:17px;flex-shrink:0}
+
+/* ── BATCH PANEL ───────────────────────────────────────── */
+.bp{background:var(--surface);border-radius:var(--r-lg);padding:20px;border:1px solid var(--border);box-shadow:var(--sh-sm);margin-bottom:12px}
+.bp-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:16px}
+.bp-num{width:34px;height:34px;border-radius:50%;background:var(--coral);color:#fff;font-family:var(--fd);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(238,78,46,.35)}
+.bp-title{font-family:var(--fd);font-weight:800;font-size:15px;color:var(--navy);letter-spacing:-.01em}
+.bp-sub{font-size:13px;color:var(--navy-400);margin-top:2px}
+
+/* ── RETURN BANNER ─────────────────────────────────────── */
+.ret-ban{background:linear-gradient(135deg,var(--navy),var(--navy-600));border-radius:var(--r-xl);padding:22px;color:#fff;display:flex;align-items:center;gap:18px;margin-bottom:20px;box-shadow:var(--sh-lg);position:relative;overflow:hidden}
+.ret-ban::after{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(91,205,190,.25) 0%,transparent 70%)}
+.ret-ico{width:54px;height:54px;border-radius:16px;background:rgba(91,205,190,.15);border:1px solid rgba(91,205,190,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ret-ico i{font-size:26px;color:var(--mint)}
+
+/* ── ACTIVITY ──────────────────────────────────────────── */
+.act-list{display:flex;flex-direction:column}
+.act-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--border)}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.act-text{font-size:13px;color:var(--navy);font-weight:500}
+.act-time{font-size:11px;color:var(--navy-400);margin-top:2px;font-family:var(--fm)}
+
+/* ── HERO CARD ─────────────────────────────────────────── */
+.hero{background:var(--navy);border-radius:var(--r-xl);padding:22px;color:#fff;box-shadow:var(--sh-lg);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(91,205,190,.2) 0%,transparent 70%)}
+.hero::after{content:'';position:absolute;bottom:-30px;left:40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(238,78,46,.15) 0%,transparent 70%)}
+.hero-tag{color:var(--mint);font-family:var(--fd);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.hero-title{font-family:var(--fd);font-weight:800;font-size:18px;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
+.hero-body{font-size:13px;color:rgba(255,255,255,.62);line-height:1.55;margin-bottom:14px}
+
+/* ── PET CARD ACTIONS ──────────────────────────────────── */
+.pet-card-actions{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  background:rgba(28,43,76,.55);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;gap:10px;
+}
+.pet-card:hover .pet-card-actions{ display:flex; }
+.pca-btn{
+  width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;transition:all 180ms ease;
+  background:rgba(255,255,255,.92);color:var(--navy);
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.pca-btn:hover{ transform:scale(1.12); background:#fff; }
+.pca-del{ color:var(--coral); }
+.pca-del:hover{ background:var(--coral); color:#fff; }
+
+/* ── CONFIRM DELETE MODAL ───────────────────────────────── */
+.del-modal{ width:420px; }
+.del-icon{ width:56px;height:56px;border-radius:50%;background:var(--coral-50);display:flex;align-items:center;justify-content:center;margin:0 auto 14px; }
+.del-icon i{ font-size:28px;color:var(--coral); }
+
+/* ── SCREENS ───────────────────────────────────────────── */
+.screen{display:none}
+
+/* ── LOGIN ─────────────────────────────────────────────── */
+#login-page{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999}
+.login-card{background:var(--surface);border-radius:var(--r-xl);padding:40px;width:400px;max-width:95vw;box-shadow:var(--sh-lg);border:1px solid var(--border)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-sym{width:56px;height:56px;border-radius:16px;background:var(--coral);box-shadow:0 6px 18px rgba(238,78,46,.4);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-sym i{font-size:28px;color:#fff}
+.login-brand{font-family:var(--fd);font-weight:800;font-size:24px;color:var(--navy);letter-spacing:-.02em}
+.login-brand span{color:var(--coral)}
+.login-sub{font-size:14px;color:var(--navy-400);margin-top:4px}
+.login-form{display:flex;flex-direction:column;gap:14px}
+.login-err{background:var(--coral-50);color:var(--coral-700);border-radius:var(--r-sm);padding:10px 12px;font-size:13px;font-family:var(--fd);font-weight:600;display:none}
+
+/* ── SPINNER ───────────────────────────────────────────── */
+.spin{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── EMPTY STATE ───────────────────────────────────────── */
+.empty{text-align:center;padding:48px 20px;color:var(--navy-400)}
+.empty i{font-size:48px;color:var(--border-2);display:block;margin-bottom:12px}
+.empty p{font-size:14px}
+
+/* ── FILTERS ───────────────────────────────────────────── */
+.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     LOGIN PAGE
+     ══════════════════════════════════════════════════════ -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-sym"><i class="ph-duotone ph-paw-print"></i></div>
+      <div class="login-brand">Pet<span>Arte</span></div>
+      <div class="login-sub">Chamego Clínica Veterinária</div>
+    </div>
+    <div class="login-form">
+      <div id="login-err" class="login-err"></div>
+      <div class="fgroup">
+        <label class="flabel">E-mail</label>
+        <input type="email" id="inp-email" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Senha</label>
+        <input type="password" id="inp-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary btn-lg" id="btn-login" onclick="doLogin()" style="width:100%;justify-content:center;margin-top:4px">
+        <i class="ph ph-sign-in"></i> Entrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     APP SHELL
+     ══════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar" style="display:none">
+  <div class="s-logo">
+    <div class="s-sym"><i class="ph-duotone ph-paw-print"></i></div>
+    <div>
+      <div class="s-word">Pet<span>Arte</span></div>
+      <div class="s-sub">by Chamego</div>
+    </div>
+  </div>
+  <div class="s-nav">
+    <div class="s-sec">Principal</div>
+    <button class="s-item on" onclick="go('dashboard',this)"><i class="ph ph-house"></i> Dashboard</button>
+    <button class="s-item" onclick="go('pets',this)"><i class="ph-duotone ph-paw-print"></i> Pets</button>
+    <button class="s-item" onclick="go('upload',this)"><i class="ph ph-camera"></i> Upload de Fotos</button>
+    <div class="s-sec">Campanhas</div>
+    <button class="s-item" onclick="go('templates',this)"><i class="ph ph-layout"></i> Templates</button>
+    <button class="s-item" onclick="go('batch',this)"><i class="ph-duotone ph-lightning"></i> Geração em Massa</button>
+    <button class="s-item" onclick="go('return',this)">
+      <i class="ph ph-arrow-counter-clockwise"></i> Retorno
+      <span class="s-badge" id="ret-badge">0</span>
+    </button>
+    <div class="s-sec">Biblioteca</div>
+    <button class="s-item" onclick="go('arts',this)"><i class="ph ph-images"></i> Artes Geradas</button>
+  </div>
+  <div class="s-foot">
+    <div class="s-av" id="s-av">?</div>
+    <div>
+      <div class="s-uname" id="s-uname">Carregando...</div>
+      <div class="s-urole">Administrador</div>
+    </div>
+    <i class="ph ph-sign-out" style="color:rgba(255,255,255,.35);font-size:18px;margin-left:auto;cursor:pointer" onclick="doLogout()" title="Sair"></i>
+  </div>
+</aside>
+
+<main class="main" id="app-main" style="display:none">
+
+  <!-- ── DASHBOARD ───────────────────────────────────── -->
+  <div id="screen-dashboard" class="screen on">
+    <div class="topbar">
+      <div><div class="tb-title" id="dash-greeting">Dashboard</div><div class="tb-sub">Chamego Clínica Veterinária</div></div>
+      <div class="tb-r">
+        <button class="btn btn-ghost btn-sm"><i class="ph ph-bell"></i></button>
+        <button class="btn btn-primary" onclick="openM('m-pet')"><i class="ph ph-plus"></i> Novo Pet</button>
+      </div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div class="stats">
+        <div class="stat sc"><div class="stat-ico ico-c"><i class="ph-duotone ph-paw-print"></i></div><div class="stat-val" id="st-pets">—</div><div class="stat-lbl">Pets Cadastrados</div></div>
+        <div class="stat st"><div class="stat-ico ico-t"><i class="ph-duotone ph-camera"></i></div><div class="stat-val" id="st-photos">—</div><div class="stat-lbl">Fotos no Sistema</div></div>
+        <div class="stat sm"><div class="stat-ico ico-m"><i class="ph-duotone ph-images"></i></div><div class="stat-val" id="st-arts">—</div><div class="stat-lbl">Artes Geradas</div></div>
+        <div class="stat sn"><div class="stat-ico ico-n"><i class="ph-duotone ph-clock-countdown"></i></div><div class="stat-val" id="st-overdue">—</div><div class="stat-lbl">Pets para Reconquistar</div><div class="stat-dt dt-warn" id="st-overdue-sub"></div></div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="sec">
+            <div class="sec-head"><div class="sec-title">Últimas Artes</div><button class="btn btn-ghost btn-sm" onclick="go('arts',null)">Ver todas <i class="ph ph-arrow-right"></i></button></div>
+            <div class="arts-grid" id="dash-arts"><div class="empty"><i class="ph ph-images"></i><p>Nenhuma arte gerada ainda</p></div></div>
+          </div>
+          <div class="hero" id="hero-card" style="display:none">
+            <div class="hero-tag"><i class="ph-duotone ph-lightning"></i> Ação rápida</div>
+            <div class="hero-title" id="hero-title">Pets sem banho há 30+ dias</div>
+            <div class="hero-body">Gere uma campanha de retorno personalizada com a foto do próprio animal.</div>
+            <div style="display:flex;gap:10px;position:relative;z-index:1;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="go('batch',null)"><i class="ph-duotone ph-lightning"></i> Gerar Lote</button>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff;border-radius:var(--r-p);border:1px solid rgba(255,255,255,.2);font-family:var(--fd);font-weight:700;font-size:13px;padding:11px 16px;cursor:pointer" onclick="go('return',null)"><i class="ph ph-arrow-counter-clockwise"></i> Ver Retorno</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="sec">
+            <div class="sec-head"><div class="sec-title">Pets Recentes</div></div>
+            <div class="card" style="padding:10px 14px"><div id="dash-recent-pets"><div class="empty" style="padding:20px 0"><i class="ph ph-paw-print"></i><p>Nenhum pet ainda</p></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ── PETS ────────────────────────────────────────── -->
+  <div id="screen-pets" class="screen">
+    <div class="topbar">
+      <div><div class="tb-title">Pets</div><div class="tb-sub" id="pets-count">Carregando...</div></div>
+      <div class="tb-r">
+        <div class="srch"><i class="ph ph-magnifying-glass"></i><input type="text" placeholder="Buscar pet..." oninput="filterPetsUI(this.value)" id="pets-search"></div>
+        <button class="btn btn-primary" onclick="openM('m-pet')"><i class="ph ph-plus"></i> Cadastrar Pet</button>
+      </div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div class="pets-grid" id="pets-grid"><div class="empty"><i class="ph ph-paw-print"></i><p>Nenhum pet cadastrado</p></div></div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ── UPLOAD ───────────────────────────────────────── -->
+  <div id="screen-upload" class="screen">
+    <div class="topbar">
+      <div><div class="tb-title">Upload de Fotos (PNG)</div><div class="tb-sub">Envie PNGs com fundo já removido — prontos para gerar artes</div></div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div class="two-col">
+        <div>
+          <div class="bp" style="margin-bottom:14px">
+            <div class="fgroup">
+              <label class="flabel">Selecionar Pet *</label>
+              <select id="upload-pet-sel"><option value="">Selecione o pet...</option></select>
+            </div>
+          </div>
+          <div class="upload-zone" id="upload-zone"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="handleDrop(event)"
+            onclick="document.getElementById('file-inp').click()">
+            <div class="upload-icon-w"><i class="ph-duotone ph-file-png"></i></div>
+            <div class="upload-title">Arraste os PNGs aqui ou clique para selecionar</div>
+            <div class="upload-sub">Apenas PNG com fundo transparente · Máx 15 MB · Upload em lote</div>
+            <div style="margin-top:10px">
+              <span class="chip c-mint" style="font-size:11px"><i class="ph ph-check-circle"></i> Somente .png aceito</span>
+            </div>
+            <input type="file" id="file-inp" multiple accept="image/png" style="display:none" onchange="handleFiles(this.files)">
+          </div>
+          <div id="upload-list" style="margin-top:12px;display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+        <div>
+          <div class="bp">
+            <div style="font-family:var(--fd);font-weight:700;font-size:15px;color:var(--navy);margin-bottom:14px">Como funciona</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;gap:11px;align-items:flex-start">
+                <div style="width:30px;height:30px;border-radius:50%;background:var(--coral);color:#fff;font-family:var(--fd);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(238,78,46,.3)">1</div>
+                <div><div style="font-family:var(--fd);font-weight:700;font-size:13px">Remova o fundo por fora</div><div style="font-size:12px;color:var(--navy-400);margin-top:2px;line-height:1.5">Use <strong>remove.bg</strong>, Photoshop ou qualquer ferramenta e salve como PNG transparente.</div></div>
+              </div>
+              <div style="display:flex;gap:11px;align-items:flex-start">
+                <div style="width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-family:var(--fd);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(37,171,154,.3)">2</div>
+                <div><div style="font-family:var(--fd);font-weight:700;font-size:13px">Envie o PNG aqui</div><div style="font-size:12px;color:var(--navy-400);margin-top:2px;line-height:1.5">O sistema valida o arquivo, salva no Storage e vincula ao pet selecionado.</div></div>
+              </div>
+              <div style="display:flex;gap:11px;align-items:flex-start">
+                <div style="width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--navy);font-family:var(--fd);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+                <div><div style="font-family:var(--fd);font-weight:700;font-size:13px">Pronto para gerar artes!</div><div style="font-size:12px;color:var(--navy-400);margin-top:2px;line-height:1.5">O PNG fica disponível para qualquer campanha. A arte sai perfeita sobre o fundo.</div></div>
+              </div>
+            </div>
+            <div style="margin-top:16px;background:var(--coral-50);border-radius:var(--r-md);padding:12px 14px;border:1px solid var(--coral-100)">
+              <div style="font-family:var(--fd);font-weight:700;font-size:12px;color:var(--coral-700);margin-bottom:4px"><i class="ph ph-link"></i> remove.bg — recomendado</div>
+              <div style="font-size:12px;color:var(--coral-700);line-height:1.5">Acesse <strong>remove.bg</strong>, faça upload da foto, baixe o PNG gerado e envie aqui. Gratuito para até 50 imagens/mês.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ── TEMPLATES ───────────────────────────────────── -->
+  <div id="screen-templates" class="screen">
+    <div class="topbar">
+      <div><div class="tb-title">Templates</div><div class="tb-sub">Passe o mouse em cada campanha para definir a imagem de fundo</div></div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div style="background:var(--mint-50);border:1px solid var(--mint-100);border-radius:var(--r-md);padding:12px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px">
+        <i class="ph-duotone ph-image" style="font-size:22px;color:var(--teal);flex-shrink:0;margin-top:1px"></i>
+        <div>
+          <div style="font-family:var(--fd);font-weight:700;font-size:13px;color:var(--teal-700)">Como adicionar imagem de fundo</div>
+          <div style="font-size:13px;color:var(--teal-700);margin-top:2px;line-height:1.5">Clique em <strong>"Definir imagem de fundo"</strong> em qualquer campanha e faça upload do cenário (São João, Copa, Natal…). A imagem fica salva e será usada automaticamente na geração de todas as artes daquele template.</div>
+        </div>
+      </div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ── BATCH ────────────────────────────────────────── -->
+  <div id="screen-batch" class="screen">
+    <div class="topbar">
+      <div><div class="tb-title">Geração em Massa</div><div class="tb-sub">Gere centenas de artes automaticamente</div></div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div class="two-col">
+        <div>
+          <div class="bp">
+            <div class="bp-head"><div class="bp-num">1</div><div><div class="bp-title">Escolha o template</div><div class="bp-sub">Campanha que será aplicada nos pets</div></div></div>
+            <div class="tpl-grid" id="batch-tpl-grid" style="grid-template-columns:repeat(4,1fr)"></div>
+          </div>
+          <div class="bp">
+            <div class="bp-head" style="margin-bottom:10px">
+              <div class="bp-num">2</div>
+              <div style="flex:1"><div class="bp-title">Selecione os pets</div><div class="bp-sub">Somente pets com foto aparecem</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="batchSelAll()">Todos</button>
+              <button class="btn btn-ghost btn-sm" onclick="batchSelNone()">Nenhum</button>
+            </div>
+            <div class="pets-grid" id="batch-pets-grid" style="max-height:260px;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+              <div class="empty"><i class="ph ph-paw-print"></i><p>Nenhum pet com foto</p></div>
+            </div>
+          </div>
+          <div class="bp">
+            <div class="bp-head"><div class="bp-num">3</div><div><div class="bp-title">Gerar artes</div><div class="bp-sub" id="batch-summary">Selecione template e pets</div></div></div>
+            <div id="batch-prog" style="display:none;margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+                <span style="font-size:13px;font-family:var(--fd);font-weight:600;color:var(--navy)" id="batch-prog-lbl">Processando...</span>
+                <span style="font-size:13px;font-family:var(--fd);font-weight:700;color:var(--coral)" id="batch-prog-pct">0%</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" id="batch-prog-fill" style="width:0%"></div></div>
+              <div style="font-size:12px;color:var(--navy-400);margin-top:7px;font-family:var(--fm)" id="batch-prog-det"></div>
+            </div>
+            <button class="btn btn-primary btn-lg" id="batch-btn" style="width:100%;justify-content:center" onclick="startBatch()">
+              <i class="ph-duotone ph-lightning"></i> Iniciar Geração em Massa
+            </button>
+          </div>
+        </div>
+        <div>
+          <div class="bp">
+            <div style="font-family:var(--fd);font-weight:700;font-size:15px;margin-bottom:12px">⚡ Capacidade</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--navy-400)">100 pets estimado</span><span class="chip c-mint">~2 minutos</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--navy-400)">Limite por lote</span><span class="chip c-teal">Ilimitado</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:var(--navy-400)">Concorrência</span><span class="chip c-navy">1 por vez (browser)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ── RETURN ───────────────────────────────────────── -->
+  <div id="screen-return" class="screen">
+    <div class="topbar">
+      <div><div class="tb-title">Campanha de Retorno</div><div class="tb-sub">Reconquiste clientes inativos</div></div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div class="ret-ban">
+        <div class="ret-ico"><i class="ph-duotone ph-heart"></i></div>
+        <div style="flex:1;position:relative;z-index:1">
+          <div style="font-family:var(--fd);font-weight:800;font-size:19px;color:#fff;letter-spacing:-.02em">Sentimos sua falta!</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.62);margin-top:3px;line-height:1.5">Selecione pets sem banho há X dias e gere artes personalizadas de reconquista.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px;position:relative;z-index:1;flex-shrink:0">
+          <span style="font-size:13px;color:rgba(255,255,255,.6);font-family:var(--fd);font-weight:600">Sem banho há</span>
+          <select id="ret-days" onchange="loadReturnPets()" style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:var(--r-p);padding:7px 12px;font-family:var(--fd);font-weight:700;font-size:14px;width:95px">
+            <option value="20">20+ dias</option><option value="30" selected>30+ dias</option><option value="45">45+ dias</option><option value="60">60+ dias</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span class="chip c-coral"><span class="dot" style="background:var(--coral)"></span><span id="ret-count">0 pets</span></span>
+          <span style="font-size:13px;color:var(--navy-400)" id="ret-days-label">sem banho há 30+ dias</span>
+        </div>
+        <button class="btn btn-primary" id="ret-gen-btn" onclick="startReturn()" disabled><i class="ph-duotone ph-heart"></i> Gerar Campanha para Todos</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th><input type="checkbox" onchange="toggleAllRet(this)"></th><th>Pet</th><th>Tutor</th><th>Telefone</th><th>Último Banho</th><th>Dias</th><th>Ação</th></tr></thead>
+          <tbody id="ret-tbody"><tr><td colspan="7" style="text-align:center;color:var(--navy-400);padding:24px">Carregando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ── ARTS ─────────────────────────────────────────── -->
+  <div id="screen-arts" class="screen">
+    <div class="topbar">
+      <div><div class="tb-title">Biblioteca de Artes</div><div class="tb-sub" id="arts-count">Carregando...</div></div>
+      <div class="tb-r">
+        <select id="arts-filter" onchange="loadArts()" style="font-family:var(--fd);font-weight:600;width:170px">
+          <option value="">Todas as campanhas</option>
+          <option value="saojao">São João</option><option value="natal">Natal</option><option value="halloween">Halloween</option>
+          <option value="pascoa">Páscoa</option><option value="aniversario">Aniversário</option><option value="retorno">Retorno</option><option value="copa">Copa</option>
+        </select>
+      </div>
+    </div>
+    <div class="scroll-wrap"><div class="content">
+      <div class="arts-grid" id="arts-grid"><div class="empty"><i class="ph ph-images"></i><p>Nenhuma arte gerada ainda</p></div></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════
+     MODALS
+     ══════════════════════════════════════════════════════ -->
+
+<!-- Pet -->
+<div class="m-ov" id="m-pet">
+  <div class="modal">
+    <div class="m-head"><div class="m-title" id="m-pet-title">Cadastrar Novo Pet</div><button class="m-close" onclick="closeM('m-pet')"><i class="ph ph-x"></i></button></div>
+  <input type="hidden" id="p-id">
+  <input type="hidden" id="p-tutor-id">
+    <div class="m-body">
+      <div class="fg">
+        <div class="fgroup fg-full"><label class="flabel">Nome do Pet *</label><input type="text" id="p-name" placeholder="Ex: Thor"></div>
+        <div class="fgroup"><label class="flabel">Espécie *</label>
+          <select id="p-species"><option value="dog">🐕 Cachorro</option><option value="cat">🐈 Gato</option><option value="bird">🐦 Pássaro</option><option value="rabbit">🐰 Coelho</option><option value="other">Outro</option></select>
+        </div>
+        <div class="fgroup"><label class="flabel">Raça</label><input type="text" id="p-breed" placeholder="Ex: Golden Retriever"></div>
+        <div class="fgroup"><label class="flabel">Data de Nascimento</label><input type="date" id="p-birth"></div>
+        <div class="fgroup"><label class="flabel">Cor / Pelagem</label><input type="text" id="p-color" placeholder="Ex: Dourado"></div>
+        <div class="fdiv"></div>
+        <div class="fgroup fg-full"><label class="flabel">Nome do Tutor *</label><input type="text" id="p-tutor" placeholder="Ex: Marcos Silva"></div>
+        <div class="fgroup"><label class="flabel">WhatsApp *</label><input type="tel" id="p-phone" placeholder="71 9 9900-0000"></div>
+        <div class="fgroup"><label class="flabel">E-mail</label><input type="email" id="p-email" placeholder="marcos@email.com"></div>
+        <div class="fgroup fg-full"><label class="flabel">Observações</label><textarea id="p-notes" placeholder="Alergias, comportamento..."></textarea></div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-pet')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-save-pet" onclick="savePet()"><i class="ph ph-check"></i> Salvar Pet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmar exclusão -->
+<div class="m-ov" id="m-delete">
+  <div class="modal del-modal">
+    <div class="m-head">
+      <div class="m-title">Apagar Pet</div>
+      <button class="m-close" onclick="closeM('m-delete')"><i class="ph ph-x"></i></button>
+    </div>
+    <div class="m-body" style="text-align:center;padding:28px 24px">
+      <div class="del-icon"><i class="ph ph-trash"></i></div>
+      <div style="font-family:var(--fd);font-weight:800;font-size:17px;color:var(--navy);margin-bottom:8px">Apagar <span id="del-pet-name">este pet</span>?</div>
+      <div style="font-size:14px;color:var(--navy-400);line-height:1.6">Todas as fotos e artes geradas deste pet também serão apagadas.<br>Essa ação <strong>não pode ser desfeita.</strong></div>
+    </div>
+    <div class="m-foot" style="justify-content:center;gap:12px">
+      <button class="btn btn-ghost" onclick="closeM('m-delete')" style="min-width:120px">Cancelar</button>
+      <button class="btn" id="btn-confirm-delete" onclick="deletePet()"
+        style="background:var(--coral);color:#fff;min-width:120px;box-shadow:var(--sh-coral)">
+        <i class="ph ph-trash"></i> Sim, apagar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Art preview -->
+<div class="m-ov" id="m-art">
+  <div class="modal" style="width:460px">
+    <div class="m-head"><div class="m-title" id="m-art-title">Arte</div><button class="m-close" onclick="closeM('m-art')"><i class="ph ph-x"></i></button></div>
+    <div class="m-body" style="text-align:center">
+      <img id="m-art-img" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-lg);margin-bottom:14px;display:none">
+      <canvas id="m-art-canvas" style="width:100%;border-radius:var(--r-lg);margin-bottom:14px;display:none"></canvas>
+      <div id="m-art-caption" style="background:var(--cream);border-radius:var(--r-md);padding:13px 15px;font-size:13px;color:var(--navy-500);text-align:left;line-height:1.65;font-family:var(--fm);border:1px solid var(--border);white-space:pre-wrap"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-ghost" onclick="closeM('m-art')">Fechar</button>
+      <button class="btn btn-ghost" id="m-art-dl" onclick="downloadArt()"><i class="ph ph-download-simple"></i> Baixar</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     SCRIPT
+     ══════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────────────────
+// CONFIG — preencha com seus dados do Supabase
+// ─────────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://mgdscosipzcnginiawwh.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1nZHNjb3NpcHpjbmdpbmlhd3doIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5NDIxNDMsImV4cCI6MjA5NjUxODE0M30.p2JtZQGsoicExmkmlOmPKxyi9XqLAGWGkUR9frpioG0';
+// Buckets — crie no Supabase Storage como PUBLIC:
+const BUCKET_PHOTOS = 'pet-photos';
+const BUCKET_ARTS   = 'generated-arts';
+
+// ─────────────────────────────────────────────────────────
+// INIT SUPABASE
+// ─────────────────────────────────────────────────────────
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ─────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────
+let allPets = [];        // cache de pets
+let allPhotos = [];      // cache de fotos
+let batchTplSlug = null; // template selecionado no batch
+let currentArtUrl = null;// para download
+
+// ─────────────────────────────────────────────────────────
+// TEMPLATES (configuração)
+// ─────────────────────────────────────────────────────────
+// bgImage: URL da imagem de fundo salva no Storage (null = usa gradiente)
+const TEMPLATES = [
+  { slug:'saojao',      name:'São João',        emoji:'🎉', bg:'linear-gradient(135deg,#7c3aed,#EE4E2E)', bgImage:null, text:'Olha como {nome_pet} ficou lindo no São João! 🎉', textColor:'#fff', cat:'Campanha Sazonal' },
+  { slug:'natal',       name:'Natal',            emoji:'🎄', bg:'linear-gradient(135deg,#166534,#dc2626)', bgImage:null, text:'Feliz Natal, {nome_pet}! 🎄', textColor:'#fff', cat:'Campanha Sazonal' },
+  { slug:'halloween',   name:'Halloween',        emoji:'👻', bg:'linear-gradient(135deg,#831843,#EE4E2E)', bgImage:null, text:'Boo! {nome_pet} arrasou no Halloween! 🎃', textColor:'#FFD700', cat:'Campanha Sazonal' },
+  { slug:'pascoa',      name:'Páscoa',           emoji:'🐰', bg:'linear-gradient(135deg,#0284c7,#25AB9A)', bgImage:null, text:'Feliz Páscoa, {nome_pet}! 🐰🥚', textColor:'#fff', cat:'Campanha Sazonal' },
+  { slug:'aniversario', name:'Aniversário',      emoji:'🎂', bg:'linear-gradient(135deg,#25AB9A,#5BCDBE)', bgImage:null, text:'Parabéns, {nome_pet}! 🎂🎉', textColor:'#1C2B4C', cat:'Evento Especial' },
+  { slug:'copa',        name:'Copa do Mundo',    emoji:'⚽', bg:'linear-gradient(135deg,#166534,#fbbf24)', bgImage:null, text:'{nome_pet} torce junto! Vai Brasil! 🇧🇷⚽', textColor:'#fff', cat:'Campanha Especial' },
+  { slug:'retorno',     name:'Campanha Retorno', emoji:'💜', bg:'linear-gradient(135deg,#1C2B4C,#2E3E6A)', bgImage:null, text:'Sentimos sua falta, {nome_pet}! 💜 Hora do banho!', textColor:'#5BCDBE', cat:'Fidelização' },
+];
+
+// Salva imagens de fundo no localStorage (persiste entre sessões)
+function loadTplImages(){
+  TEMPLATES.forEach(t=>{
+    const saved = localStorage.getItem('tpl_bg_'+t.slug);
+    if(saved) t.bgImage = saved;
+  });
+}
+loadTplImages();
+
+function getTpl(slug){ return TEMPLATES.find(t=>t.slug===slug); }
+
+// ─────────────────────────────────────────────────────────
+// AUTH
+// ─────────────────────────────────────────────────────────
+async function doLogin(){
+  const email = document.getElementById('inp-email').value.trim();
+  const pass  = document.getElementById('inp-pass').value;
+  const err   = document.getElementById('login-err');
+  const btn   = document.getElementById('btn-login');
+  err.style.display = 'none';
+  if(!email||!pass){ showErr('Preencha e-mail e senha.'); return; }
+  btn.innerHTML = '<span class="spin"></span> Entrando...';
+  btn.disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if(error){
+    showErr(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message);
+    btn.innerHTML = '<i class="ph ph-sign-in"></i> Entrar'; btn.disabled=false; return;
+  }
+  startApp(data.user);
+}
+
+function showErr(msg){
+  const err = document.getElementById('login-err');
+  err.textContent = msg; err.style.display = 'block';
+  document.getElementById('btn-login').innerHTML = '<i class="ph ph-sign-in"></i> Entrar';
+  document.getElementById('btn-login').disabled = false;
+}
+
+async function doLogout(){
+  await sb.auth.signOut();
+  location.reload();
+}
+
+// ─────────────────────────────────────────────────────────
+// APP START
+// ─────────────────────────────────────────────────────────
+async function startApp(user){
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'flex';
+  document.getElementById('app-main').style.display = 'flex';
+  // User info
+  const name = user.email.split('@')[0];
+  document.getElementById('s-av').textContent = name[0].toUpperCase();
+  document.getElementById('s-uname').textContent = name;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('dash-greeting').textContent = greet + '! 👋';
+  // Load data
+  await Promise.all([loadPets(), loadArts()]);
+  loadDash();
+  renderTemplates();
+  renderBatchTemplates();
+  loadReturnPets();
+}
+
+// Check existing session on load
+window.addEventListener('load', async()=>{
+  const { data:{ session }} = await sb.auth.getSession();
+  if(session) startApp(session.user);
+});
+
+// ─────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────
+function go(screen, el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.s-item').forEach(n=>n.classList.remove('on'));
+  document.getElementById('screen-'+screen).classList.add('on');
+  if(el) el.classList.add('on');
+  else document.querySelectorAll('.s-item').forEach(n=>{ if(n.getAttribute('onclick')?.includes("'"+screen+"'")) n.classList.add('on'); });
+  // Refresh data on navigate
+  if(screen==='pets')    renderPetsGrid(allPets);
+  if(screen==='upload')  fillPetSelect();
+  if(screen==='arts')    loadArts();
+  if(screen==='return')  loadReturnPets();
+  if(screen==='batch')   renderBatchPets();
+}
+
+// ─────────────────────────────────────────────────────────
+// TOAST / MODAL
+// ─────────────────────────────────────────────────────────
+function toast(msg, type='info'){
+  const icons = {ok:'ph-check-circle', err:'ph-warning-circle', info:'ph-info'};
+  const colors = {ok:'var(--teal)', err:'var(--coral)', info:'var(--mint)'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="ph ${icons[type]||icons.info}" style="color:${colors[type]||colors.info}"></i><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(110%)'; t.style.transition='.3s ease'; setTimeout(()=>t.remove(),300); }, 3800);
+}
+
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.m-ov').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+// ─────────────────────────────────────────────────────────
+// PETS — LOAD
+// ─────────────────────────────────────────────────────────
+async function loadPets(){
+  const { data, error } = await sb
+    .from('pets')
+    .select('*, tutors(name,phone), pet_photos(id,thumbnail_url,removed_bg_url,status,taken_at)')
+    .order('created_at', { ascending: false });
+  if(error){ toast('Erro ao carregar pets: '+error.message,'err'); return; }
+  allPets = data || [];
+  document.getElementById('pets-count').textContent = `${allPets.length} pets cadastrados`;
+  // Update return badge
+  const overdue = allPets.filter(p=>{
+    if(!p.last_bath_at) return false;
+    return daysDiff(p.last_bath_at) >= 30;
+  });
+  document.getElementById('ret-badge').textContent = overdue.length;
+  return allPets;
+}
+
+function daysDiff(dateStr){
+  return Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000);
+}
+
+// Get latest ready photo for pet
+function getLatestPhoto(pet){
+  if(!pet.pet_photos?.length) return null;
+  return pet.pet_photos
+    .filter(p=>p.status==='ready')
+    .sort((a,b)=>new Date(b.taken_at)-new Date(a.taken_at))[0] || null;
+}
+
+// ─────────────────────────────────────────────────────────
+// PETS — RENDER
+// ─────────────────────────────────────────────────────────
+const SPECIES_EMOJI = { dog:'🐕', cat:'🐈', bird:'🐦', rabbit:'🐰', other:'🐾' };
+
+function renderPetsGrid(pets){
+  const grid = document.getElementById('pets-grid');
+  if(!pets.length){ grid.innerHTML = '<div class="empty"><i class="ph ph-paw-print"></i><p>Nenhum pet encontrado</p></div>'; return; }
+  grid.innerHTML = pets.map(pet=>{
+    const photo = getLatestPhoto(pet);
+    const days = pet.last_bath_at ? daysDiff(pet.last_bath_at) : null;
+    let statusChip = '';
+    if(photo){
+      if(days===0) statusChip = '<span class="chip c-mint"><span class="dot" style="background:var(--teal)"></span>foto hoje</span>';
+      else if(days<=3) statusChip = '<span class="chip c-mint"><span class="dot" style="background:var(--teal)"></span>'+days+' dias</span>';
+      else if(days<=30) statusChip = '<span class="chip c-out">'+days+' dias</span>';
+      else if(days<=60) statusChip = '<span class="chip c-warn"><span class="dot" style="background:#D9841C"></span>'+days+' dias</span>';
+      else statusChip = '<span class="chip c-coral"><span class="dot" style="background:var(--coral)"></span>'+days+' dias</span>';
+    } else {
+      statusChip = '<span class="chip c-out">sem foto</span>';
+    }
+    const photoHtml = photo?.thumbnail_url
+      ? `<img src="${photo.thumbnail_url}" style="width:100%;height:100%;object-fit:cover">`
+      : SPECIES_EMOJI[pet.species]||'🐾';
+    return `
+      <div class="pet-card" data-id="${pet.id}" data-name="${pet.name.toLowerCase()}">
+        <div class="pet-photo" style="position:relative">
+          ${photoHtml}
+          <div class="pet-card-actions">
+            <button class="pca-btn" onclick="event.stopPropagation();openEditPet('${pet.id}')" title="Editar">
+              <i class="ph ph-pencil-simple"></i>
+            </button>
+            <button class="pca-btn pca-del" onclick="event.stopPropagation();confirmDeletePet('${pet.id}','${pet.name.replace(/'/g,"\'")}') " title="Apagar">
+              <i class="ph ph-trash"></i>
+            </button>
+          </div>
+        </div>
+        <div class="pet-body">
+          <div class="pet-name">${pet.name}</div>
+          <div class="pet-breed">${pet.breed||pet.species}</div>
+          <div class="pet-tutor"><i class="ph ph-user" style="color:var(--navy-300)"></i>${pet.tutors?.name||'—'}</div>
+          <div class="pet-status">${statusChip}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterPetsUI(q){
+  const filtered = allPets.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+  renderPetsGrid(filtered);
+}
+
+// ─────────────────────────────────────────────────────────
+// PETS — SAVE
+// ─────────────────────────────────────────────────────────
+// ── Abre modal no modo CADASTRO ─────────────────────────
+function openNewPet(){
+  document.getElementById('p-id').value = '';
+  document.getElementById('p-tutor-id').value = '';
+  document.getElementById('m-pet-title').textContent = 'Cadastrar Novo Pet';
+  document.getElementById('btn-save-pet').innerHTML = '<i class="ph ph-check"></i> Salvar Pet';
+  ['p-name','p-breed','p-color','p-tutor','p-phone','p-email','p-notes','p-birth'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-species').value = 'dog';
+  openM('m-pet');
+}
+
+// ── Abre modal no modo EDIÇÃO ────────────────────────────
+function openEditPet(petId){
+  const pet = allPets.find(p=>p.id===petId);
+  if(!pet){ toast('Pet não encontrado','err'); return; }
+  document.getElementById('p-id').value        = pet.id;
+  document.getElementById('p-tutor-id').value  = pet.tutor_id || '';
+  document.getElementById('p-name').value      = pet.name;
+  document.getElementById('p-species').value   = pet.species || 'dog';
+  document.getElementById('p-breed').value     = pet.breed || '';
+  document.getElementById('p-birth').value     = pet.birth_date || '';
+  document.getElementById('p-color').value     = pet.color || '';
+  document.getElementById('p-notes').value     = pet.notes || '';
+  document.getElementById('p-tutor').value     = pet.tutors?.name || '';
+  document.getElementById('p-phone').value     = pet.tutors?.phone || '';
+  document.getElementById('p-email').value     = pet.tutors?.email || '';
+  document.getElementById('m-pet-title').textContent = `Editar — ${pet.name}`;
+  document.getElementById('btn-save-pet').innerHTML = '<i class="ph ph-floppy-disk"></i> Salvar Alterações';
+  openM('m-pet');
+}
+
+// ── Salva (cria ou atualiza) ─────────────────────────────
+async function savePet(){
+  const name    = document.getElementById('p-name').value.trim();
+  const tutor   = document.getElementById('p-tutor').value.trim();
+  const phone   = document.getElementById('p-phone').value.trim();
+  const petId   = document.getElementById('p-id').value;
+  const tutorId = document.getElementById('p-tutor-id').value;
+  const isEdit  = !!petId;
+
+  if(!name||!tutor){ toast('Nome do pet e tutor são obrigatórios','err'); return; }
+
+  const btn = document.getElementById('btn-save-pet');
+  btn.innerHTML = '<span class="spin"></span> Salvando...'; btn.disabled=true;
+
+  // Cria ou atualiza tutor
+  let finalTutorId = tutorId;
+  if(isEdit && tutorId){
+    // Atualiza tutor existente
+    const { error: tErr } = await sb.from('tutors').update({
+      name: tutor, phone, email: document.getElementById('p-email').value
+    }).eq('id', tutorId);
+    if(tErr){ toast('Erro ao atualizar tutor: '+tErr.message,'err'); resetBtn(btn,'Salvar Alterações'); return; }
+  } else {
+    // Cria novo tutor
+    const { data: tutorData, error: tErr } = await sb
+      .from('tutors').insert({ name:tutor, phone, email:document.getElementById('p-email').value })
+      .select().single();
+    if(tErr){ toast('Erro ao salvar tutor: '+tErr.message,'err'); resetBtn(btn,'Salvar Pet'); return; }
+    finalTutorId = tutorData.id;
+  }
+
+  const petData = {
+    name,
+    species:    document.getElementById('p-species').value,
+    breed:      document.getElementById('p-breed').value,
+    birth_date: document.getElementById('p-birth').value || null,
+    color:      document.getElementById('p-color').value,
+    notes:      document.getElementById('p-notes').value,
+    tutor_id:   finalTutorId,
+  };
+
+  let error;
+  if(isEdit){
+    ({ error } = await sb.from('pets').update(petData).eq('id', petId));
+  } else {
+    ({ error } = await sb.from('pets').insert(petData));
+  }
+
+  if(error){ toast('Erro: '+error.message,'err'); resetBtn(btn, isEdit?'Salvar Alterações':'Salvar Pet'); return; }
+
+  toast(`${name} ${isEdit?'atualizado':'cadastrado'} com sucesso! 🐾`,'ok');
+  closeM('m-pet');
+  resetBtn(btn, isEdit?'Salvar Alterações':'Salvar Pet');
+  await loadPets();
+  renderPetsGrid(allPets);
+  fillPetSelect();
+  loadDash();
+}
+
+// ── Confirmação de exclusão ──────────────────────────────
+let _deletePetId = null;
+function confirmDeletePet(petId, petName){
+  _deletePetId = petId;
+  document.getElementById('del-pet-name').textContent = petName;
+  openM('m-delete');
+}
+
+async function deletePet(){
+  if(!_deletePetId) return;
+  const btn = document.getElementById('btn-confirm-delete');
+  btn.innerHTML = '<span class="spin"></span> Apagando...'; btn.disabled=true;
+
+  // Apaga fotos e artes em cascata (ON DELETE CASCADE no SQL)
+  // mas vamos apagar artes manualmente para garantir
+  await sb.from('generated_arts').delete().eq('pet_id', _deletePetId);
+  await sb.from('pet_photos').delete().eq('pet_id', _deletePetId);
+  const { error } = await sb.from('pets').delete().eq('id', _deletePetId);
+
+  btn.innerHTML = '<i class="ph ph-trash"></i> Sim, apagar'; btn.disabled=false;
+
+  if(error){ toast('Erro ao apagar: '+error.message,'err'); return; }
+
+  toast('Pet apagado com sucesso.','ok');
+  closeM('m-delete');
+  _deletePetId = null;
+  await loadPets();
+  renderPetsGrid(allPets);
+  fillPetSelect();
+  loadDash();
+}
+
+function resetBtn(btn, label){ btn.innerHTML=`<i class="ph ph-check"></i> ${label}`; btn.disabled=false; }
+
+// ─────────────────────────────────────────────────────────
+// UPLOAD
+// ─────────────────────────────────────────────────────────
+function fillPetSelect(){
+  const sel = document.getElementById('upload-pet-sel');
+  sel.innerHTML = '<option value="">Selecione o pet...</option>' +
+    allPets.map(p=>`<option value="${p.id}">${p.name} — ${p.tutors?.name||''}</option>`).join('');
+}
+
+function handleDrop(e){ e.preventDefault(); document.getElementById('upload-zone').classList.remove('drag'); handleFiles(e.dataTransfer.files); }
+
+async function handleFiles(files){
+  const petId = document.getElementById('upload-pet-sel').value;
+  if(!petId){ toast('Selecione um pet antes de fazer upload','err'); return; }
+  const list = document.getElementById('upload-list');
+
+  for(const file of Array.from(files)){
+    // Valida PNG
+    if(file.type !== 'image/png' && !file.name.toLowerCase().endsWith('.png')){
+      toast(`"${file.name}" não é um PNG. Envie apenas arquivos .png com fundo transparente.`,'err');
+      continue;
+    }
+    if(file.size > 15*1024*1024){ toast(`${file.name} é maior que 15MB`,'err'); continue; }
+    const itemId = 'up-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+    const item = document.createElement('div');
+    item.id = itemId;
+    item.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:13px;display:flex;align-items:center;gap:11px;box-shadow:var(--sh-sm)';
+    item.innerHTML = `
+      <div style="width:42px;height:42px;border-radius:var(--r-sm);background:var(--cream);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ph-duotone ph-camera" style="font-size:20px;color:var(--coral)"></i></div>
+      <div style="flex:1">
+        <div style="font-family:var(--fd);font-weight:700;font-size:13px;color:var(--navy)">${file.name}</div>
+        <div style="font-size:12px;color:var(--navy-400);margin-top:2px">${(file.size/1024).toFixed(0)} KB</div>
+        <div class="prog-track" style="margin-top:7px"><div class="prog-fill" id="pf-${itemId}" style="width:0%"></div></div>
+        <div style="font-size:11px;color:var(--navy-400);margin-top:4px;font-family:var(--fm)" id="pl-${itemId}">Enviando...</div>
+      </div>
+      <span id="ps-${itemId}" class="chip c-warn">enviando</span>`;
+    list.prepend(item);
+
+    await uploadPhoto(file, petId, itemId);
+  }
+  await loadPets();
+  renderBatchPets();
+}
+
+function setProg(itemId, pct, label){
+  document.getElementById('pf-'+itemId).style.width = pct+'%';
+  document.getElementById('pl-'+itemId).textContent = label;
+}
+
+function setStatus(itemId, chipHtml){
+  document.getElementById('ps-'+itemId).outerHTML = chipHtml;
+}
+
+async function uploadPhoto(file, petId, itemId){
+  try{
+    const ts      = Date.now();
+    const petName = allPets.find(p=>p.id===petId)?.name || 'pet';
+
+    // ── 1. Upload do PNG direto (já vem sem fundo) ─────────────
+    setProg(itemId, 30, 'Enviando PNG...');
+    const path = `${petId}/${ts}_nobg.png`;
+    const { error: upErr } = await sb.storage
+      .from(BUCKET_PHOTOS)
+      .upload(path, file, { contentType:'image/png', upsert:true });
+    if(upErr) throw new Error('Upload: '+upErr.message);
+    const { data:{ publicUrl }} = sb.storage.from(BUCKET_PHOTOS).getPublicUrl(path);
+
+    // ── 2. Salva registro no banco ─────────────────────────────
+    setProg(itemId, 70, 'Salvando no banco...');
+    const { error: insErr } = await sb.from('pet_photos').insert({
+      pet_id:         petId,
+      original_url:   publicUrl,
+      removed_bg_url: publicUrl,
+      thumbnail_url:  publicUrl,
+      storage_path:   path,
+      status:         'ready',
+      file_size:      file.size,
+      taken_at:       new Date().toISOString(),
+    }).select().single();
+    if(insErr) throw new Error('DB: '+insErr.message);
+
+    // ── 3. Atualiza data do banho do pet ───────────────────────
+    setProg(itemId, 90, 'Finalizando...');
+    await sb.from('pets').update({ last_bath_at: new Date().toISOString() }).eq('id', petId);
+
+    setProg(itemId, 100, '✓ PNG salvo com sucesso!');
+    document.getElementById('ps-'+itemId).className = 'chip c-mint';
+    document.getElementById('ps-'+itemId).innerHTML = '<span class="dot" style="background:var(--teal)"></span>pronto';
+    toast(`PNG de ${petName} enviado com sucesso! 🐾`,'ok');
+
+  } catch(e){
+    setProg(itemId, 100, 'Erro: '+e.message);
+    document.getElementById('ps-'+itemId).className = 'chip c-coral';
+    document.getElementById('ps-'+itemId).innerHTML = '<span class="dot" style="background:var(--coral)"></span>erro';
+    toast('Erro: '+e.message,'err');
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+// TEMPLATES — RENDER
+// ─────────────────────────────────────────────────────────
+function renderTemplates(){
+  document.getElementById('tpl-grid').innerHTML = TEMPLATES.map(t=>{
+    const hasBg = !!t.bgImage;
+    const previewStyle = hasBg
+      ? `background:#111 url('${t.bgImage}') center/cover`
+      : `background:${t.bg}`;
+    return `
+    <div class="tpl-card" id="tplcard-${t.slug}">
+      <div class="tpl-prev" style="${previewStyle}">
+        ${hasBg ? '' : `<span style="font-size:52px">${t.emoji}</span>`}
+        <div style="position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px" class="tpl-hover">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,.9);color:var(--navy);font-size:12px" onclick="event.stopPropagation();triggerTplUpload('${t.slug}')"><i class="ph ph-image"></i> ${hasBg?'Trocar imagem':'Adicionar imagem'}</button>
+          ${hasBg?`<button class="btn btn-sm" style="background:rgba(238,78,46,.9);color:#fff;font-size:12px" onclick="event.stopPropagation();removeTplBg('${t.slug}')"><i class="ph ph-trash"></i> Remover</button>`:''}
+        </div>
+      </div>
+      <div class="tpl-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <div class="tpl-name">${t.emoji} ${t.name}</div>
+          ${hasBg ? '<span class="chip c-mint" style="font-size:10px;padding:2px 7px">com imagem</span>' : '<span class="chip c-out" style="font-size:10px;padding:2px 7px">gradiente</span>'}
+        </div>
+        <div class="tpl-cat">${t.cat}</div>
+        <div class="tpl-text">"${t.text}"</div>
+        <div style="margin-top:10px">
+          <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;font-size:12px" onclick="triggerTplUpload('${t.slug}')">
+            <i class="ph ph-image"></i> ${hasBg?'Trocar imagem de fundo':'Definir imagem de fundo'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  // Add hover effect
+  document.querySelectorAll('.tpl-card').forEach(c=>{
+    const hover = c.querySelector('.tpl-hover');
+    if(hover){
+      c.addEventListener('mouseenter',()=>hover.style.display='flex');
+      c.addEventListener('mouseleave',()=>hover.style.display='none');
+    }
+  });
+}
+
+function triggerTplUpload(slug){
+  // Create hidden input
+  const inp = document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange = async(e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    if(file.size > 8*1024*1024){ toast('Imagem maior que 8MB','err'); return; }
+    toast(`Enviando imagem para ${getTpl(slug).name}...`,'info');
+    try{
+      const path = `templates/${slug}_bg_${Date.now()}.jpg`;
+      const { error } = await sb.storage.from(BUCKET_PHOTOS).upload(path, file, { contentType:file.type, upsert:true });
+      if(error) throw new Error(error.message);
+      const { data:{ publicUrl }} = sb.storage.from(BUCKET_PHOTOS).getPublicUrl(path);
+      // Save URL to template and localStorage
+      const tpl = getTpl(slug);
+      tpl.bgImage = publicUrl;
+      localStorage.setItem('tpl_bg_'+slug, publicUrl);
+      toast(`✅ Imagem de fundo definida para ${tpl.name}!`,'ok');
+      renderTemplates();
+      renderBatchTemplates();
+    } catch(e){ toast('Erro: '+e.message,'err'); }
+  };
+  inp.click();
+}
+
+function removeTplBg(slug){
+  const tpl = getTpl(slug);
+  tpl.bgImage = null;
+  localStorage.removeItem('tpl_bg_'+slug);
+  toast(`Imagem removida de ${tpl.name}`,'info');
+  renderTemplates();
+  renderBatchTemplates();
+}
+
+function renderBatchTemplates(){
+  document.getElementById('batch-tpl-grid').innerHTML = TEMPLATES.map(t=>{
+    const previewStyle = t.bgImage
+      ? `background:#111 url('${t.bgImage}') center/cover`
+      : `background:${t.bg}`;
+    return `
+    <div class="tpl-card" onclick="pickBatchTpl('${t.slug}',this)" style="border-radius:var(--r-md)">
+      <div class="tpl-prev" style="height:72px;font-size:36px;${previewStyle}">${t.bgImage?'':t.emoji}</div>
+      <div style="padding:8px;font-family:var(--fd);font-weight:700;font-size:12px;color:var(--navy)">${t.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function pickBatchTpl(slug, el){
+  document.querySelectorAll('#batch-tpl-grid .tpl-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  batchTplSlug = slug;
+  updateBatchSummary();
+}
+
+// ─────────────────────────────────────────────────────────
+// BATCH — PETS
+// ─────────────────────────────────────────────────────────
+function renderBatchPets(){
+  const petsWithPhoto = allPets.filter(p=>getLatestPhoto(p));
+  const grid = document.getElementById('batch-pets-grid');
+  if(!petsWithPhoto.length){ grid.innerHTML='<div class="empty"><i class="ph ph-paw-print"></i><p>Nenhum pet com foto pronta</p></div>'; return; }
+  grid.innerHTML = petsWithPhoto.map(pet=>`
+    <div class="pet-card" data-id="${pet.id}" onclick="this.classList.toggle('sel');updateBatchSummary()" style="cursor:pointer">
+      <div class="pet-chk">✓</div>
+      <div class="pet-photo" style="height:72px;font-size:32px">${SPECIES_EMOJI[pet.species]||'🐾'}</div>
+      <div style="padding:8px;font-family:var(--fd);font-weight:700;font-size:12px;color:var(--navy)">${pet.name}</div>
+    </div>`).join('');
+}
+
+function batchSelAll(){  document.querySelectorAll('#batch-pets-grid .pet-card').forEach(c=>c.classList.add('sel'));  updateBatchSummary(); }
+function batchSelNone(){ document.querySelectorAll('#batch-pets-grid .pet-card').forEach(c=>c.classList.remove('sel')); updateBatchSummary(); }
+
+function updateBatchSummary(){
+  const n = document.querySelectorAll('#batch-pets-grid .pet-card.sel').length;
+  const tpl = batchTplSlug ? getTpl(batchTplSlug)?.name : 'nenhum';
+  document.getElementById('batch-summary').textContent = `${n} pets selecionados · Template: ${tpl||'nenhum'}`;
+}
+
+// ─────────────────────────────────────────────────────────
+// ART GENERATION — CANVAS
+// ─────────────────────────────────────────────────────────
+function resolveText(text, petName, tutorName, days){
+  return text
+    .replace(/{nome_pet}/gi, petName)
+    .replace(/{nome_tutor}/gi, tutorName||'Tutor')
+    .replace(/{dias_sem_banho}/gi, days||'');
+}
+
+// Carrega imagem via fetch (resolve CORS do Supabase em file://)
+async function loadImageAsync(url){
+  try{
+    const resp = await fetch(url);
+    if(!resp.ok) throw new Error('fetch '+resp.status);
+    const blob = await resp.blob();
+    const objUrl = URL.createObjectURL(blob);
+    return await new Promise((res,rej)=>{
+      const img = new Image();
+      img.onload = ()=>{ URL.revokeObjectURL(objUrl); res(img); };
+      img.onerror = ()=>{ URL.revokeObjectURL(objUrl); rej(new Error('img load failed')); };
+      img.src = objUrl;
+    });
+  } catch(fetchErr){
+    return await new Promise((res,rej)=>{
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload  = ()=>res(img);
+      img.onerror = ()=>rej(new Error('load failed: '+url));
+      img.src = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    });
+  }
+}
+
+// Remove fundo branco/claro de um HTMLImageElement usando canvas
+// Retorna um novo HTMLImageElement com transparência
+async function stripWhiteBg(img, tolerance=30){
+  return new Promise(res=>{
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, c.width, c.height);
+    const px = data.data;
+    const W = c.width, H = c.height;
+
+    // Flood fill a partir de todas as bordas — remove só o fundo externo
+    const visited = new Uint8Array(W * H);
+    const queue = [];
+
+    function isLight(i){
+      return px[i]>255-tolerance && px[i+1]>255-tolerance && px[i+2]>255-tolerance;
+    }
+    function enq(x,y){
+      if(x<0||x>=W||y<0||y>=H) return;
+      const idx=y*W+x;
+      if(visited[idx]) return;
+      visited[idx]=1;
+      if(isLight(idx*4)) queue.push(idx);
+    }
+
+    // Semeia bordas
+    for(let x=0;x<W;x++){ enq(x,0); enq(x,H-1); }
+    for(let y=0;y<H;y++){ enq(0,y); enq(W-1,y); }
+
+    while(queue.length){
+      const idx = queue.pop();
+      px[idx*4+3] = 0; // transparente
+      const x=idx%W, y=Math.floor(idx/W);
+      enq(x-1,y); enq(x+1,y); enq(x,y-1); enq(x,y+1);
+    }
+
+    // Suaviza borda — pixels vizinhos ao fundo ficam semi-transparentes
+    for(let i=0;i<W*H;i++){
+      if(px[i*4+3]===0) continue;
+      const x=i%W, y=Math.floor(i/W);
+      const hasTransp =
+        (x>0   && px[(i-1)*4+3]===0) ||
+        (x<W-1 && px[(i+1)*4+3]===0) ||
+        (y>0   && px[(i-W)*4+3]===0) ||
+        (y<H-1 && px[(i+W)*4+3]===0);
+      if(hasTransp) px[i*4+3]=160;
+    }
+
+    ctx.putImageData(data,0,0);
+    const out = new Image();
+    out.onload = ()=>res(out);
+    out.src = c.toDataURL('image/png');
+  });
+}
+
+async function generateArtCanvas(pet, photo, tpl){
+  const canvas = document.createElement('canvas');
+  canvas.width=1080; canvas.height=1080;
+  const ctx = canvas.getContext('2d');
+  const days = pet.last_bath_at ? daysDiff(pet.last_bath_at) : null;
+  const text = resolveText(tpl.text, pet.name, pet.tutors?.name, days);
+
+  // ── LAYER 1: BACKGROUND ────────────────────────────────
+  if(tpl.bgImage){
+    try{
+      const bgImg = await loadImageAsync(tpl.bgImage);
+      // cover fit — preenche 1080x1080 mantendo proporção
+      const scale = Math.max(1080/bgImg.width, 1080/bgImg.height);
+      const w = bgImg.width*scale, h = bgImg.height*scale;
+      ctx.drawImage(bgImg, (1080-w)/2, (1080-h)/2, w, h);
+    } catch(e){
+      console.warn('bgImage falhou, usando gradiente:', e);
+      drawGradient(ctx, tpl);
+    }
+  } else {
+    drawGradient(ctx, tpl);
+  }
+
+  // ── LAYER 2: PNG DO PET — remove fundo branco automaticamente ──
+  const imgUrl = photo.removed_bg_url || photo.original_url;
+  let petLoaded = false;
+  try{
+    // 1. Carrega a imagem
+    let petImg = await loadImageAsync(imgUrl);
+    // 2. Remove fundo branco/claro automaticamente (tolerance=28)
+    //    Funciona mesmo se o PNG foi exportado com fundo branco
+    petImg = await stripWhiteBg(petImg, 28);
+    // 3. Calcula dimensões preservando proporção dentro do canvas
+    const BOX = tpl.bgImage ? 920 : 860;
+    const ratio = petImg.naturalWidth / petImg.naturalHeight;
+    let pw, ph;
+    if(ratio >= 1){ pw=BOX; ph=Math.round(BOX/ratio); }
+    else           { ph=BOX; pw=Math.round(BOX*ratio); }
+    const px = Math.round((1080-pw)/2);
+    // Centraliza com margem para o texto embaixo
+    const py = Math.max(20, Math.round((920-ph)/2));
+    ctx.drawImage(petImg, px, py, pw, ph);
+    petLoaded = true;
+  } catch(e){
+    console.warn('Pet image falhou:', e);
+  }
+
+  if(!petLoaded){
+    // Placeholder emoji se imagem não carregou
+    ctx.font='180px serif'; ctx.textAlign='center';
+    ctx.fillText(SPECIES_EMOJI[pet.species]||'🐾', 540, 500);
+  }
+
+  // ── LAYER 3: OVERLAY escuro na parte de baixo (área do texto) ──
+  const ovGrad=ctx.createLinearGradient(0,720,0,1080);
+  ovGrad.addColorStop(0,'rgba(0,0,0,0)');
+  ovGrad.addColorStop(1,'rgba(0,0,0,0.78)');
+  ctx.fillStyle=ovGrad; ctx.fillRect(0,720,1080,360);
+
+  // ── LAYER 4: TEXTO ──────────────────────────────────────
+  ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=14; ctx.shadowOffsetY=2;
+  ctx.fillStyle=tpl.textColor||'#ffffff';
+  ctx.font='bold 52px "Plus Jakarta Sans",Arial';
+  ctx.textAlign='center';
+  wrapText(ctx, text, 540, 900, 980, 64);
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+
+  // ── LAYER 5: LOGO CHAMEGO (canto inferior esquerdo) ────────
+  await drawChamegoLogo(ctx);
+
+
+
+  return new Promise(res=>{
+    canvas.toBlob(blob=>res({ canvas, blob }), 'image/jpeg', 0.92);
+  });
+}
+
+// ── LOGO CHAMEGO — imagem real embarcada ────────────────────
+const CHAMEGO_LOGO_B64 = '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';
+let _chamegoLogoImg = null;
+
+function loadChamegoLogo(){
+  if(_chamegoLogoImg) return Promise.resolve(_chamegoLogoImg);
+  return new Promise(res=>{
+    const img = new Image();
+    img.onload = ()=>{ _chamegoLogoImg = img; res(img); };
+    img.src = 'data:image/png;base64,' + CHAMEGO_LOGO_B64;
+  });
+}
+
+// Posiciona a logo no canto inferior esquerdo do canvas
+async function drawChamegoLogo(ctx){
+  const logo = await loadChamegoLogo();
+  const logoW = 240;
+  const logoH = Math.round(logo.naturalHeight * logoW / logo.naturalWidth);
+  const lx = 28;
+  const ly = 1080 - logoH - 28;
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.drawImage(logo, lx, ly, logoW, logoH);
+  ctx.restore();
+}
+
+function drawGradient(ctx, tpl){
+  const grad=ctx.createLinearGradient(0,0,1080,1080);
+  const cols=tpl.bg.match(/#[0-9a-fA-F]{6}/g)||['#1C2B4C','#2E3E6A'];
+  grad.addColorStop(0,cols[0]); grad.addColorStop(1,cols[1]||cols[0]);
+  ctx.fillStyle=grad; ctx.fillRect(0,0,1080,1080);
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH){
+  const words = text.split(' ');
+  let line = '';
+  let currentY = y;
+  for(const word of words){
+    const test = line+word+' ';
+    if(ctx.measureText(test).width > maxW && line!==''){
+      ctx.fillText(line.trim(), x, currentY);
+      line = word+' '; currentY += lineH;
+    } else { line = test; }
+  }
+  ctx.fillText(line.trim(), x, currentY);
+}
+
+// ─────────────────────────────────────────────────────────
+// BATCH GENERATION
+// ─────────────────────────────────────────────────────────
+async function startBatch(){
+  if(!batchTplSlug){ toast('Selecione um template','err'); return; }
+  const selectedCards = document.querySelectorAll('#batch-pets-grid .pet-card.sel');
+  if(!selectedCards.length){ toast('Selecione pelo menos um pet','err'); return; }
+
+  const tpl = getTpl(batchTplSlug);
+  const btn = document.getElementById('batch-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Gerando...';
+  document.getElementById('batch-prog').style.display = 'block';
+
+  const petIds = Array.from(selectedCards).map(c=>c.dataset.id);
+  const total = petIds.length;
+  let done = 0; let ok = 0; let errs = 0;
+
+  for(const petId of petIds){
+    const pet = allPets.find(p=>p.id===petId);
+    const photo = getLatestPhoto(pet);
+    document.getElementById('batch-prog-lbl').textContent = `Gerando arte de ${pet?.name}...`;
+    document.getElementById('batch-prog-det').textContent = `${done}/${total} concluídas`;
+
+    try{
+      const { canvas, blob } = await generateArtCanvas(pet, photo, tpl);
+      // Upload art
+      const artPath = `${petId}/${batchTplSlug}_${Date.now()}.jpg`;
+      const { error: upErr } = await sb.storage.from(BUCKET_ARTS).upload(artPath, blob, { contentType:'image/jpeg', upsert:true });
+      if(upErr) throw new Error(upErr.message);
+      const { data:{ publicUrl: artUrl }} = sb.storage.from(BUCKET_ARTS).getPublicUrl(artPath);
+      // Save record
+      await sb.from('generated_arts').insert({ pet_id:petId, photo_id:photo.id, template_slug:batchTplSlug, art_url:artUrl, caption:resolveText(tpl.text,pet.name,pet.tutors?.name,null) });
+      ok++;
+    } catch(e){ errs++; console.error('Art gen error:', e); }
+
+    done++;
+    const pct = Math.round((done/total)*100);
+    document.getElementById('batch-prog-fill').style.width = pct+'%';
+    document.getElementById('batch-prog-pct').textContent = pct+'%';
+  }
+
+  document.getElementById('batch-prog-lbl').textContent = '✅ Geração concluída!';
+  document.getElementById('batch-prog-det').textContent = `${ok} artes geradas · ${errs} erros`;
+  btn.disabled=false; btn.innerHTML='<i class="ph-duotone ph-lightning"></i> Iniciar Geração em Massa';
+  toast(`${ok} artes geradas com sucesso!${errs?' ('+errs+' erros)':''}`,'ok');
+  await loadArts();
+}
+
+// ─────────────────────────────────────────────────────────
+// RETURN CAMPAIGN
+// ─────────────────────────────────────────────────────────
+async function loadReturnPets(){
+  const days = parseInt(document.getElementById('ret-days').value);
+  document.getElementById('ret-days-label').textContent = `sem banho há ${days}+ dias`;
+
+  // Filter pets with last_bath_at >= days ago AND have a photo
+  const cutoff = new Date(Date.now() - days*86400000).toISOString();
+  const returnPets = allPets.filter(p=>{
+    if(!p.last_bath_at) return false;
+    return p.last_bath_at <= cutoff && getLatestPhoto(p);
+  });
+
+  document.getElementById('ret-count').textContent = `${returnPets.length} pets`;
+  document.getElementById('ret-gen-btn').disabled = returnPets.length===0;
+
+  const tbody = document.getElementById('ret-tbody');
+  if(!returnPets.length){
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--navy-400);padding:24px">Nenhum pet encontrado para esses critérios 🎉</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = returnPets.map(pet=>{
+    const days2 = daysDiff(pet.last_bath_at);
+    const chip = days2>60
+      ? `<span class="chip c-coral"><span class="dot" style="background:var(--coral)"></span>${days2} dias</span>`
+      : `<span class="chip c-warn"><span class="dot" style="background:#D9841C"></span>${days2} dias</span>`;
+    const lastDate = new Date(pet.last_bath_at).toLocaleDateString('pt-BR');
+    return `
+      <tr>
+        <td><input type="checkbox" checked data-id="${pet.id}"></td>
+        <td><div style="display:flex;align-items:center;gap:7px"><span>${SPECIES_EMOJI[pet.species]||'🐾'}</span><span style="font-family:var(--fd);font-weight:700">${pet.name}</span></div></td>
+        <td>${pet.tutors?.name||'—'}</td>
+        <td><span style="font-family:var(--fm);font-size:12px">${pet.tutors?.phone||'—'}</span></td>
+        <td style="font-size:13px;color:var(--navy-400)">${lastDate}</td>
+        <td>${chip}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="genSingleReturn('${pet.id}')"><i class="ph ph-image"></i> Gerar</button></td>
+      </tr>`;
+  }).join('');
+}
+
+function toggleAllRet(cb){ document.querySelectorAll('#ret-tbody input[type=checkbox]').forEach(c=>c.checked=cb.checked); }
+
+async function genSingleReturn(petId){
+  const pet = allPets.find(p=>p.id===petId);
+  const photo = getLatestPhoto(pet);
+  if(!photo){ toast('Pet sem foto cadastrada','err'); return; }
+  const tpl = getTpl('retorno');
+  toast(`Gerando arte de retorno para ${pet.name}...`,'info');
+  try{
+    const { canvas, blob } = await generateArtCanvas(pet, photo, tpl);
+    const artPath = `${petId}/retorno_${Date.now()}.jpg`;
+    await sb.storage.from(BUCKET_ARTS).upload(artPath, blob, { contentType:'image/jpeg', upsert:true });
+    const { data:{ publicUrl: artUrl }} = sb.storage.from(BUCKET_ARTS).getPublicUrl(artPath);
+    await sb.from('generated_arts').insert({ pet_id:petId, photo_id:photo.id, template_slug:'retorno', art_url:artUrl, caption:resolveText(tpl.text,pet.name,pet.tutors?.name,null) });
+    toast(`Arte de ${pet.name} gerada! 💜`,'ok');
+    // Show preview
+    showArtPreview({ art_url:artUrl, pet_name:pet.name, template_slug:'retorno', caption:resolveText(tpl.text,pet.name,pet.tutors?.name,null) });
+    await loadArts();
+  } catch(e){ toast('Erro: '+e.message,'err'); }
+}
+
+async function startReturn(){
+  const checked = document.querySelectorAll('#ret-tbody input[type=checkbox]:checked');
+  const petIds = Array.from(checked).map(c=>c.dataset.id).filter(Boolean);
+  if(!petIds.length){ toast('Selecione pelo menos um pet','err'); return; }
+  const tpl = getTpl('retorno');
+  toast(`Gerando campanha de retorno para ${petIds.length} pets...`,'info');
+  let ok=0;
+  for(const petId of petIds){
+    const pet = allPets.find(p=>p.id===petId);
+    const photo = getLatestPhoto(pet);
+    if(!photo) continue;
+    try{
+      const { blob } = await generateArtCanvas(pet, photo, tpl);
+      const artPath = `${petId}/retorno_${Date.now()}.jpg`;
+      await sb.storage.from(BUCKET_ARTS).upload(artPath, blob, { contentType:'image/jpeg', upsert:true });
+      const { data:{ publicUrl: artUrl }} = sb.storage.from(BUCKET_ARTS).getPublicUrl(artPath);
+      await sb.from('generated_arts').insert({ pet_id:petId, photo_id:photo.id, template_slug:'retorno', art_url:artUrl, caption:resolveText(tpl.text,pet.name,pet.tutors?.name,null) });
+      ok++;
+    } catch(e){ console.error(e); }
+  }
+  toast(`${ok} artes de retorno geradas! 💜`,'ok');
+  await loadArts();
+}
+
+// ─────────────────────────────────────────────────────────
+// ARTS — LOAD & RENDER
+// ─────────────────────────────────────────────────────────
+async function loadArts(){
+  const filter = document.getElementById('arts-filter')?.value;
+  let query = sb.from('generated_arts')
+    .select('*, pets(name,species,tutors(name))')
+    .order('created_at',{ ascending:false })
+    .limit(40);
+  if(filter) query = query.eq('template_slug', filter);
+
+  const { data, error } = await query;
+  if(error){ toast('Erro ao carregar artes: '+error.message,'err'); return; }
+
+  const arts = data||[];
+  if(document.getElementById('arts-count'))
+    document.getElementById('arts-count').textContent = `${arts.length} artes recentes`;
+
+  renderArtsGrid(arts, 'arts-grid');
+  renderArtsGrid(arts.slice(0,4), 'dash-arts');
+  return arts;
+}
+
+function renderArtsGrid(arts, gridId){
+  const grid = document.getElementById(gridId);
+  if(!grid) return;
+  if(!arts.length){ grid.innerHTML='<div class="empty"><i class="ph ph-images"></i><p>Nenhuma arte gerada ainda</p></div>'; return; }
+  const tplMap = {};
+  TEMPLATES.forEach(t=>tplMap[t.slug]=t);
+  grid.innerHTML = arts.map(a=>{
+    const tpl = tplMap[a.template_slug]||{name:a.template_slug,emoji:'🎨'};
+    const date = new Date(a.created_at).toLocaleDateString('pt-BR');
+    return `
+      <div class="art-card" onclick="showArtPreview(${JSON.stringify({art_url:a.art_url,pet_name:a.pets?.name||'Pet',template_slug:a.template_slug,caption:a.caption}).replace(/"/g,'&quot;')})">
+        <div class="art-prev">
+          ${a.art_url ? `<img src="${a.art_url}" style="width:100%;height:100%;object-fit:cover">` : `<span style="font-size:64px">${tpl.emoji}</span>`}
+          <div class="art-hover">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:var(--r-p);font-family:var(--fd);font-weight:700;font-size:13px;padding:8px 14px;cursor:pointer" onclick="event.stopPropagation();dlArt('${a.art_url}','${a.pets?.name||'pet'}')"><i class="ph ph-download-simple"></i> Baixar</button>
+          </div>
+        </div>
+        <div class="art-body">
+          <div class="art-pet">${a.pets?.name||'—'}</div>
+          <div class="art-date">${tpl.name} · ${date}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function showArtPreview(art){
+  if(typeof art === 'string') art = JSON.parse(art.replace(/&quot;/g,'"'));
+  const tpl = getTpl(art.template_slug)||{name:art.template_slug,emoji:'🎨'};
+  document.getElementById('m-art-title').textContent = `${art.pet_name} — ${tpl.name}`;
+  const img = document.getElementById('m-art-img');
+  if(art.art_url){ img.src=art.art_url; img.style.display='block'; }
+  else img.style.display='none';
+  document.getElementById('m-art-caption').textContent = art.caption || tpl.name;
+  currentArtUrl = art.art_url;
+  openM('m-art');
+}
+
+function dlArt(url, name){ if(!url) return; const a=document.createElement('a'); a.href=url; a.download=`${name}_petarte.jpg`; a.click(); }
+function downloadArt(){ if(currentArtUrl) dlArt(currentArtUrl,'art'); }
+
+// ─────────────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────────────
+async function loadDash(){
+  const [petsRes, photosRes, artsRes] = await Promise.all([
+    sb.from('pets').select('id',{count:'exact',head:true}),
+    sb.from('pet_photos').select('id',{count:'exact',head:true}).eq('status','ready'),
+    sb.from('generated_arts').select('id',{count:'exact',head:true}),
+  ]);
+  document.getElementById('st-pets').textContent   = petsRes.count ?? '—';
+  document.getElementById('st-photos').textContent = photosRes.count ?? '—';
+  document.getElementById('st-arts').textContent   = artsRes.count ?? '—';
+
+  const cutoff30 = new Date(Date.now()-30*86400000).toISOString();
+  const { count: overdue } = await sb.from('pets').select('id',{count:'exact',head:true}).lte('last_bath_at',cutoff30).not('last_bath_at','is',null);
+  document.getElementById('st-overdue').textContent = overdue ?? '0';
+  if(overdue > 0){
+    document.getElementById('st-overdue-sub').textContent = '30+ dias sem banho';
+    document.getElementById('hero-card').style.display='block';
+    document.getElementById('hero-title').textContent = `${overdue} pets sem banho há 30+ dias`;
+  }
+
+  // Recent pets list
+  const recent = allPets.slice(0,5);
+  const rDiv = document.getElementById('dash-recent-pets');
+  if(!recent.length){ rDiv.innerHTML='<div class="empty" style="padding:20px 0"><i class="ph ph-paw-print"></i><p>Nenhum pet ainda</p></div>'; return; }
+  rDiv.innerHTML = recent.map(p=>{
+    const days = p.last_bath_at ? daysDiff(p.last_bath_at) : null;
+    const chip = days===null ? '<span class="chip c-out" style="font-size:11px">sem banho</span>'
+      : days<=3 ? '<span class="chip c-mint" style="font-size:11px"><span class="dot" style="background:var(--teal)"></span>'+days+' dias</span>'
+      : days<=30 ? '<span class="chip c-out" style="font-size:11px">'+days+' dias</span>'
+      : '<span class="chip c-warn" style="font-size:11px"><span class="dot" style="background:#D9841C"></span>'+days+' dias</span>';
+    const initial = p.name[0].toUpperCase();
+    const bgColors = ['var(--coral-50)','var(--mint-50)','var(--warn-bg)','rgba(28,43,76,.08)'];
+    const txColors = ['var(--coral-700)','var(--teal-700)','var(--warn-tx)','var(--navy)'];
+    const ci = p.name.charCodeAt(0)%4;
+    return `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div style="width:34px;height:34px;border-radius:50%;background:${bgColors[ci]};display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:13px;color:${txColors[ci]};flex-shrink:0">${initial}</div>
+        <div style="flex:1">
+          <div style="font-family:var(--fd);font-weight:700;font-size:13px;color:var(--navy)">${p.name}</div>
+          <div style="font-size:12px;color:var(--navy-400)">${p.tutors?.name||'—'}</div>
+        </div>
+        ${chip}
+      </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
+HTMLEOF
